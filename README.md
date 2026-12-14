@@ -1,122 +1,102 @@
-# Your Popup (webext)
+# Your Popup — WebMCP Action Runner & Inspector
 
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/kjadfoikckkkbdnkkfglbpbemiajbnfl)](https://chrome.google.com/webstore/detail/your-popup/kjadfoikckkkbdnkkfglbpbemiajbnfl)
 
-（Under review...）
-
-<p align='center'>
-<b>English</b> | <a href="https://github.com/YunLeFun/your-popup/blob/main/README.zh-CN.md">简体中文</a>
-<!-- Contributors: Thanks for getting interested, however we DON'T accept new transitions to the README, thanks. -->
-</p>
-
-Register Popup in your browser.
-
-> Helps developers to quickly invoke logic through popup when they were developing.
-
 <p align="center">
-<img src="https://user-images.githubusercontent.com/25154432/234032515-70f24a0d-e405-49d4-84c5-8002ff9d573a.jpg" alt="Preview" width="250" />
-<br />
-<img src="https://user-images.githubusercontent.com/25154432/234042320-bd8b5e66-3f48-4c45-8636-d220a3726d85.gif" alt="usage" />
+<b>English</b> | <a href="https://github.com/YunLeFun/your-popup/blob/main/README.zh-CN.md">简体中文</a>
 </p>
 
-<!-- todo chrome store link -->
-Install [your-popup](https://chrome.google.com/webstore/) and see this [demo page](https://your-popup.yunle.fun/).
+> Turn page-registered **WebMCP** tools (`document.modelContext` / `<form toolname>`) into 1-click browser popup buttons and a full Side Panel inspector — **zero flags required**, built with [WXT](https://wxt.dev/), Vue 3, and UnoCSS.
 
-> You can also download the `your-popup.crx`/`your-popup.zip`/`your-popup.xpi` file in the [release](https://github.com/YunLeFun/your-popup/releases) and install it manually.
+## Why Your Popup?
 
-## Why your-popup?
+Official WebMCP inspectors focus on testing protocol compliance with browser flags (`#enable-webmcp-testing`) and LLM loops. **Your Popup** is built for **developers** who want a Stream Deck-style quick action panel right in the browser:
 
-When developing complex projects, I need to do a lot of things to reproduce a particular state, and now we can write the corresponding logic in a popup callback event for quick execution.
+- **Zero-Flag Polyfill + Native Coexistence**:
+  - Works out of the box in standard Chrome, Edge, and Firefox by providing a spec-aligned `document.modelContext` (and `navigator.modelContext`) polyfill.
+  - When Chrome's native WebMCP (`document.modelContext` / `modelContextTesting`) is active, Your Popup wraps registration calls transparently without overwriting native objects and delegates execution to `modelContextTesting.executeTool` so DevTools & official inspectors stay synchronized.
+- **Declarative HTML Form Discovery**:
+  - Automatically scans `<form toolname="..." tooldescription="...">` elements via read-only `MutationObserver` and derives JSON Schemas from form controls.
+- **Popup Quick Runner + Side Panel Inspector**:
+  - **Popup**: 1-click execution for zero-arg tools, pinned tools, and saved parameter **Presets** (e.g. turn a single `update_user_profile` tool into "Admin", "VIP", and "Reset" buttons).
+  - **Side Panel**: Auto-generated `SchemaForm`, preset creation/pinning, structured `ResultViewer`, and per-origin execution logs.
 
-The form of the popup plug-in can avoid blocking the content of the page and does not affect the interaction of the page.
+## Usage in Your App
 
-## Usage
-
-For details, see [demo](./demo) project usage.
-
-- Copy the contents of the `demo/src/popup` folder
-- Introduce `popup` `register` in project `main.ts` (development environment)
+No proprietary SDK needed — register standard WebMCP tools in your web app (or only in `import.meta.env.DEV`):
 
 ```ts
-// main.ts
-// register only when in development
-if (import.meta.env.DEV) {
-  import('./popup').then(({ register }) => {
-    register({
-      customBcId: 'custom',
-    })
+if (import.meta.env.DEV && document.modelContext) {
+  await document.modelContext.registerTool({
+    name: 'mock_admin_user',
+    description: 'Switch current session to an admin user',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        role: { type: 'string', enum: ['admin', 'editor', 'viewer'] },
+        isVip: { type: 'boolean', default: true },
+      },
+      required: ['role'],
+    },
+    execute: async ({ role, isVip }) => {
+      // Trigger internal app store / state updates here
+      return {
+        content: [{ type: 'text', text: `Switched to ${role} (VIP: ${isVip})` }],
+      }
+    },
   })
 }
 ```
 
-> `customBcId` 可自定义，并保持与 popup option page 中配置一致。
+Or expose a standard HTML form declaratively:
 
-### Custom Events
-
-You can customize any event in your project's `src/popup/events` array.
-But make sure the key value is unique.
-
-```ts
-import consola from 'consola'
-
-export const events = [
-  {
-    key: 'echo-hello',
-    title: '输出 Hello',
-    callback: () => {
-      consola.log('Hello')
-    },
-  },
-  {
-    key: 'echo-world',
-    title: '输出 World',
-    callback: () => {
-      consola.log('World')
-    },
-  },
-]
+```html
+<form toolname="search_catalog" tooldescription="Search catalog items">
+  <input name="query" type="text" required />
+  <select name="category">
+    <option value="all">All</option>
+    <option value="books">Books</option>
+  </select>
+  <button type="submit">Search</button>
+</form>
 ```
 
-## Thanks
-
-- [vitesse-webext](https://github.com/antfu/vitesse-webext)
-
-## Pre-packed
-
-### Folders
-
-- `src` - main source.
-  - `contentScript` - scripts and components to be injected as `content_script`
-  - `background` - scripts for background.
-  - `components` - auto-imported Vue components that are shared in popup and options page.
-  - `styles` - styles shared in popup and options page
-  - `assets` - assets used in Vue components
-  - `manifest.ts` - manifest for the extension.
-- `extension` - extension package root.
-  - `assets` - static assets (mainly for `manifest.json`).
-  - `dist` - built files, also serve stub entry for Vite on development.
-- `scripts` - development and bundling helper scripts.
-
-### Development
+## Development
 
 ```bash
+pnpm install
+
+# Start WXT dev server (Chrome MV3 with HMR)
 pnpm dev
 
-```
+# Start Firefox dev server
+pnpm dev:firefox
 
-Then **load extension in browser with the `extension/` folder**.
-
-```bash
-# see demo
+# Start the interactive WebMCP playground demo
 pnpm demo
 ```
 
-### Build
-
-To build the extension, run
+### Verification & Build
 
 ```bash
+pnpm lint
+pnpm typecheck
+pnpm test
 pnpm build
-pnpm pack
-# `extension.crx` or `extension.xpi` will be generated
+pnpm build:firefox
+pnpm build:demo
 ```
+
+Built artifacts are emitted to `.output/chrome-mv3/` and `.output/firefox-mv2/` (or `pnpm zip` / `pnpm zip:firefox` for packaged `.zip` archives).
+
+## Architecture
+
+- `src/entrypoints/webmcp-main.content.ts` — `MAIN` world (`document_start`) runtime installing the zero-conflict tap/polyfill and `<form toolname>` observer.
+- `src/entrypoints/bridge.content.ts` — `ISOLATED` world content bridge validating `window.postMessage` traffic and relaying via `@webext-core/messaging`.
+- `src/entrypoints/background.ts` — Per-tab snapshot cache and action badge counter.
+- `src/entrypoints/popup/` — Quick action buttons, presets, and compact parameter runner.
+- `src/entrypoints/sidepanel/` — Full WebMCP Inspector with `Tools`, `Presets`, and `Logs` tabs.
+
+## Privacy
+
+All tool inspection, presets, and execution logs stay 100% local in your browser. See the [Privacy Policy](./PRIVACY.md).

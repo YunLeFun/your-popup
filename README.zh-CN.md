@@ -1,120 +1,102 @@
-# Your Popup (webext)
+# Your Popup — WebMCP Action Runner & Inspector
 
-![Chrome Web Store](https://img.shields.io/chrome-web-store/v/kjadfoikckkkbdnkkfglbpbemiajbnfl)
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/kjadfoikckkkbdnkkfglbpbemiajbnfl)](https://chrome.google.com/webstore/detail/your-popup/kjadfoikckkkbdnkkfglbpbemiajbnfl)
 
-（审核中...）
-
-<p align='center'>
+<p align="center">
 <a href="https://github.com/YunLeFun/your-popup/blob/main/README.md">English</a> | <b>简体中文</b>
 </p>
 
-Register Popup in your browser.
+> 将网页注册的 **WebMCP** 工具（`document.modelContext` / `<form toolname>`）自动变成浏览器扩展 Popup 快捷按钮与侧边栏调试面板 —— **无需开启实验性 Flag**，基于 [WXT](https://wxt.dev/)、Vue 3 与 UnoCSS 构建。
 
-> 帮助开发人员在开发时通过弹出窗口快速调用特定函数逻辑。
+## 为什么做 Your Popup？
 
-<p align="center">
-<img src="https://user-images.githubusercontent.com/25154432/234032515-70f24a0d-e405-49d4-84c5-8002ff9d573a.jpg" alt="Preview" width="250" />
-<br />
-<img src="https://user-images.githubusercontent.com/25154432/234042320-bd8b5e66-3f48-4c45-8636-d220a3726d85.gif" alt="usage" />
-</p>
+Google 官方的 WebMCP Inspector 侧重于配合 `#enable-webmcp-testing` Flag 验证协议与 AI Agent 调用；而 **Your Popup** 面向**日常开发调试**，把页面暴露的 WebMCP 能力变成浏览器右上角的「快捷指令面板」：
 
-前往 [Chrome 商店](https://chrome.google.com/webstore/) 安装 [your-popup](https://chrome.google.com/webstore/) 并查看 [demo](https://your-popup.yunle.fun/) 页面。
+- **零 Flag 开箱即用 + 与原生 WebMCP 零冲突共存**：
+  - 在未开启实验 Flag 的普通 Chrome / Edge / Firefox 中，自动提供符合规范的 `document.modelContext`（并兼容 `navigator.modelContext`）Polyfill，业务代码按标准注册即可立即使用；
+  - 当检测到浏览器已存在原生 `document.modelContext` / `modelContextTesting` 时，仅做透明旁路监听而不替换原生对象，并将执行委托给 `modelContextTesting.executeTool`，与 Chrome DevTools 和官方 Inspector 完全同步。
+- **支持声明式 HTML 表单**：
+  - 自动只读扫描 `<form toolname="..." tooldescription="...">`，根据表单控件生成 JSON Schema，点击后自动填值并触发提交。
+- **Popup 极速触发 + Side Panel 完整调试**：
+  - **Popup**：主打「一秒速点」—— 无参 Tool 一键直触、置顶常用 Tool、把带参 Tool 保存成命名 **Preset**（例如把一个 `update_user_profile` 存成「切管理员」「切 VIP」「重置」多个一键按钮）。
+  - **Side Panel**：根据 `inputSchema` 自动生成表单、保存/管理 Preset、查看格式化或 Raw JSON 返回值与执行耗时日志。
 
-> 你也可以在 [release](https://github.com/YunLeFun/your-popup/releases) 中找到 `your-pop.crx`/`your-pop.zip`/`your-popup`文件下载并手动安装。
+## 在项目中接入
 
-## Why your-popup?
-
-在开发复杂项目时，我需要做很多操作以复现某种特殊状态，现在我们可以将对应的逻辑写在 popup 的回调事件里以快速执行。
-
-而 popup 插件的形式可以避免遮挡页面内容，也不会影响页面的交互。
-
-## Usage
-
-可参考 [demo](./demo) 项目用法。
-
-- 拷贝 `demo/src/popup` 文件夹内容
-- 在项目 `main` 中（开发环境）引入 `popup` `register`
+业务项目**无需安装任何私有 SDK**，直接使用标准 WebMCP API（可仅在 `import.meta.env.DEV` 下注册）：
 
 ```ts
-// main.ts
-// register only when in development
-if (import.meta.env.DEV) {
-  import('./popup').then(({ register }) => {
-    register({
-      customBcId: 'custom',
-    })
+if (import.meta.env.DEV && document.modelContext) {
+  await document.modelContext.registerTool({
+    name: 'mock_admin_user',
+    description: '将当前会话切换为管理员角色',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        role: { type: 'string', enum: ['admin', 'editor', 'viewer'] },
+        isVip: { type: 'boolean', default: true },
+      },
+      required: ['role'],
+    },
+    execute: async ({ role, isVip }) => {
+      // 在这里直接调用应用内部 store 或状态重置逻辑
+      return {
+        content: [{ type: 'text', text: `Switched to ${role} (VIP: ${isVip})` }],
+      }
+    },
   })
 }
 ```
 
-> `customBcId` 可自定义，并保持与 popup option page 中配置一致。
+也可以直接用声明式 HTML 表单：
 
-### 自定义事件
-
-你可以在你项目的 `popup/events` 数组中自定义任意事件。
-但请确保 key 值惟一。
-
-```ts
-import consola from 'consola'
-
-export const events = [
-  {
-    key: 'echo-hello',
-    title: '输出 Hello',
-    callback: () => {
-      consola.log('Hello')
-    },
-  },
-  {
-    key: 'echo-world',
-    title: '输出 World',
-    callback: () => {
-      consola.log('World')
-    },
-  },
-]
+```html
+<form toolname="search_catalog" tooldescription="按关键词和分类搜索商品">
+  <input name="query" type="text" required />
+  <select name="category">
+    <option value="all">全部</option>
+    <option value="books">图书</option>
+  </select>
+  <button type="submit">搜索</button>
+</form>
 ```
 
-## Thanks
-
-- [vitesse-webext](https://github.com/antfu/vitesse-webext)
-
-## Pre-packed
-
-### Folders
-
-- `src` - main source.
-  - `contentScript` - scripts and components to be injected as `content_script`
-  - `background` - scripts for background.
-  - `components` - auto-imported Vue components that are shared in popup and options page.
-  - `styles` - styles shared in popup and options page
-  - `assets` - assets used in Vue components
-  - `manifest.ts` - manifest for the extension.
-- `extension` - extension package root.
-  - `assets` - static assets (mainly for `manifest.json`).
-  - `dist` - built files, also serve stub entry for Vite on development.
-- `scripts` - development and bundling helper scripts.
-
-### Development
+## 本地开发与构建
 
 ```bash
+pnpm install
+
+# 启动 WXT 开发模式（Chrome MV3 + HMR）
 pnpm dev
 
-```
+# 启动 Firefox 开发模式
+pnpm dev:firefox
 
-Then **load extension in browser with the `extension/` folder**.
-
-```bash
-# see demo
+# 启动交互式 WebMCP Playground Demo
 pnpm demo
 ```
 
-### Build
-
-To build the extension, run
+### 检查与打包
 
 ```bash
+pnpm lint
+pnpm typecheck
+pnpm test
 pnpm build
-pnpm pack
-# `extension.crx` or `extension.xpi` will be generated
+pnpm build:firefox
+pnpm build:demo
 ```
+
+构建产物位于 `.output/chrome-mv3/` 与 `.output/firefox-mv2/`，执行 `pnpm zip` / `pnpm zip:firefox` 可打包发布压缩包。
+
+## 目录结构
+
+- `src/entrypoints/webmcp-main.content.ts` — `MAIN` 世界（`document_start`）运行时：负责无冲突代理/Polyfill 与 `<form toolname>` 扫描。
+- `src/entrypoints/bridge.content.ts` — `ISOLATED` 世界消息桥：校验 `window.postMessage` 并通过 `@webext-core/messaging` 与扩展通信。
+- `src/entrypoints/background.ts` — 管理单 Tab 工具快照缓存与扩展图标角标计数。
+- `src/entrypoints/popup/` — 快捷按钮与 Preset 面板。
+- `src/entrypoints/sidepanel/` — 完整 Side Panel Inspector（Tools / Presets / Logs）。
+
+## 隐私政策
+
+所有工具探测、预设与执行日志均仅保存在本地浏览器中，不上传任何数据。详见 [隐私政策](./PRIVACY.md)。
