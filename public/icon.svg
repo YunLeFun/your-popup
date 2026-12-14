@@ -1,1 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24"><path d="M19 8H21C21.5523 8 22 8.44772 22 9V21C22 21.5523 21.5523 22 21 22H13C12.4477 22 12 21.5523 12 21V20H4C3.44772 20 3 19.5523 3 19V3C3 2.44772 3.44772 2 4 2H18C18.5523 2 19 2.44772 19 3V8ZM17 8V4H5V18H12V9C12 8.44772 12.4477 8 13 8H17ZM14 10V20H20V10H14Z" fill="#999"></path></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="yp-bg" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14b8a6" />
+      <stop offset="55%" stop-color="#0d9488" />
+      <stop offset="100%" stop-color="#0f766e" />
+    </linearGradient>
+    <linearGradient id="yp-card" x1="52" y1="48" x2="96" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#f0fdfa" />
+    </linearGradient>
+    <filter id="yp-shadow" x="10" y="12" width="108" height="108" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#042f2e" flood-opacity="0.28" />
+    </filter>
+    <filter id="yp-card-shadow" x="44" y="42" width="58" height="62" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#042f2e" flood-opacity="0.24" />
+    </filter>
+  </defs>
+
+  <!-- Official Chrome Web Store 96x96 icon artwork centered with 16px safe margin -->
+  <g filter="url(#yp-shadow)">
+    <rect x="16" y="16" width="96" height="96" rx="22" fill="url(#yp-bg)" />
+    <rect x="16.75" y="16.75" width="94.5" height="94.5" rx="21.25" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5" />
+  </g>
+
+  <!-- Subtle host browser window frame (top-left) -->
+  <rect x="30" y="31" width="52" height="44" rx="8" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5" />
+  <circle cx="38" cy="39" r="2" fill="#ffffff" fill-opacity="0.75" />
+  <circle cx="45" cy="39" r="2" fill="#ffffff" fill-opacity="0.75" />
+  <line x1="31" y1="45" x2="81" y2="45" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5" />
+
+  <!-- Foreground floating popup action card (bottom-right) -->
+  <g filter="url(#yp-card-shadow)">
+    <rect x="50" y="48" width="46" height="48" rx="10" fill="url(#yp-card)" />
+  </g>
+
+  <!-- Crisp action bolt inside popup card -->
+  <path
+    d="M75.8 57.5L63.5 73.2H71.7L69.9 86.5L82.5 70.5H74.2L75.8 57.5Z"
+    fill="#0d9488"
+    stroke="#0d9488"
+    stroke-width="1.2"
+    stroke-linejoin="round"
+  />
+</svg>
