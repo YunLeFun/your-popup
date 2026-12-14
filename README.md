@@ -8,6 +8,14 @@
 
 > Turn page-registered **WebMCP** tools (`document.modelContext` / `<form toolname>`) into 1-click browser popup buttons and a full Side Panel inspector — **zero flags required**, built with [WXT](https://wxt.dev/), Vue 3, and UnoCSS.
 
+<p align="center">
+  <img src="./docs/store/screenshot-1-popup-runner.png" alt="Your Popup Quick Runner" width="760" />
+</p>
+<p align="center">
+  <img src="./docs/store/screenshot-2-sidepanel-inspector.png" alt="Your Popup Side Panel Inspector" width="375" />
+  <img src="./docs/store/screenshot-3-presets-logs.png" alt="Presets and Execution Logs" width="375" />
+</p>
+
 ## Why Your Popup?
 
 Official WebMCP inspectors focus on testing protocol compliance with browser flags (`#enable-webmcp-testing`) and LLM loops. **Your Popup** is built for **developers** who want a Stream Deck-style quick action panel right in the browser:
@@ -97,6 +105,6 @@ Built artifacts are emitted to `.output/chrome-mv3/` and `.output/firefox-mv2/` 
 - `src/entrypoints/popup/` — Quick action buttons, presets, and compact parameter runner.
 - `src/entrypoints/sidepanel/` — Full WebMCP Inspector with `Tools`, `Presets`, and `Logs` tabs.
 
-## Privacy
+## Privacy & Store Info
 
-All tool inspection, presets, and execution logs stay 100% local in your browser. See the [Privacy Policy](./PRIVACY.md).
+All tool inspection, presets, and execution logs stay 100% local in your browser. See the [Privacy Policy](./PRIVACY.md) and [Chrome Web Store Listing Guide](./docs/store/chrome-web-store.md).

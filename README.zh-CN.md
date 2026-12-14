@@ -8,6 +8,14 @@
 
 > 将网页注册的 **WebMCP** 工具（`document.modelContext` / `<form toolname>`）自动变成浏览器扩展 Popup 快捷按钮与侧边栏调试面板 —— **无需开启实验性 Flag**，基于 [WXT](https://wxt.dev/)、Vue 3 与 UnoCSS 构建。
 
+<p align="center">
+  <img src="./docs/store/screenshot-1-popup-runner.png" alt="Your Popup 快捷按钮面板" width="760" />
+</p>
+<p align="center">
+  <img src="./docs/store/screenshot-2-sidepanel-inspector.png" alt="Your Popup 侧边栏调试器" width="375" />
+  <img src="./docs/store/screenshot-3-presets-logs.png" alt="预设与执行日志" width="375" />
+</p>
+
 ## 为什么做 Your Popup？
 
 Google 官方的 WebMCP Inspector 侧重于配合 `#enable-webmcp-testing` Flag 验证协议与 AI Agent 调用；而 **Your Popup** 面向**日常开发调试**，把页面暴露的 WebMCP 能力变成浏览器右上角的「快捷指令面板」：
@@ -97,6 +105,6 @@ pnpm build:demo
 - `src/entrypoints/popup/` — 快捷按钮与 Preset 面板。
 - `src/entrypoints/sidepanel/` — 完整 Side Panel Inspector（Tools / Presets / Logs）。
 
-## 隐私政策
+## 隐私政策与商店上架资料
 
-所有工具探测、预设与执行日志均仅保存在本地浏览器中，不上传任何数据。详见 [隐私政策](./PRIVACY.md)。
+所有工具探测、预设与执行日志均仅保存在本地浏览器中，不上传任何数据。详见 [隐私政策](./PRIVACY.md) 与 [Chrome Web Store 上架指南](./docs/store/chrome-web-store.md)。

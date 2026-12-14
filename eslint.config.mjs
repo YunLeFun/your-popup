@@ -8,6 +8,8 @@ export default antfu({
     '.output',
     '.wxt',
     'demo/dist',
+    'docs/**/*.md',
+    'PRIVACY.md',
     'README.md',
     'README.zh-CN.md',
   ],
