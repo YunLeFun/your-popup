@@ -4,7 +4,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@12.14.0",
+  "packageManager": "pnpm@12.29.0",
   "description": "WebMCP Action Runner & Inspector — turn page-registered WebMCP tools into 1-click popup buttons and a side panel debugger.",
   "scripts": {
     "dev": "wxt",
