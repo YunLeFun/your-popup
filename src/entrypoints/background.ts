@@ -99,7 +99,7 @@ async function updateActionBadge(tabId: number, toolCount: number): Promise<void
     if (toolCount > 0) {
       await badgeApi.setBadgeBackgroundColor({
         tabId,
-        color: '#0d9488',
+        color: '#0f172a',
       })
       await badgeApi.setBadgeTextColor?.({
         tabId,
